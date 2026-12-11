@@ -1,0 +1,205 @@
+/* --- ROOT VARIABLES --- */
+:root { 
+    --primary: #00f2ff; 
+    --bg: #0a0b10; 
+    --danger: #ff4b2b; 
+    --safe: #2ecc71; 
+    --glass: rgba(255, 255, 255, 0.05); 
+    --border: rgba(255, 255, 255, 0.1);
+}
+
+/* --- GLOBAL STYLES --- */
+body { 
+    background-color: var(--bg); 
+    color: white; 
+    font-family: 'Space Grotesk', sans-serif; 
+    margin: 0; 
+    scroll-behavior: smooth; 
+    overflow-x: hidden;
+    transition: background-color 0.8s ease;
+}
+
+#canvas-container { 
+    position: fixed; 
+    top: 0; 
+    left: 0; 
+    width: 100%; 
+    height: 100%; 
+    z-index: -1; 
+    pointer-events: none; 
+}
+
+/* --- NAVIGATION --- */
+nav { 
+    padding: 20px 10%; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center;
+    position: fixed; 
+    width: 80%; 
+    z-index: 1000; 
+    backdrop-filter: blur(15px); 
+    border-bottom: 1px solid var(--border);
+}
+
+nav a { 
+    color: white; 
+    text-decoration: none; 
+    margin-left: 20px; 
+    font-size: 0.9rem; 
+    transition: 0.3s;
+}
+
+nav a:hover { color: var(--primary); text-shadow: 0 0 10px var(--primary); }
+
+/* --- HERO & SCANNER --- */
+.hero { 
+    height: 100vh; 
+    display: flex; 
+    flex-direction: column; 
+    justify-content: center; 
+    align-items: center; 
+    text-align: center; 
+}
+
+.hero h1 { 
+    font-size: 4.5rem; 
+    margin: 0; 
+    background: linear-gradient(to right, #fff, var(--primary)); 
+    -webkit-background-clip: text; 
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
+}
+
+.scanner-container { 
+    background: var(--glass); 
+    backdrop-filter: blur(25px); 
+    border: 1px solid var(--border); 
+    padding: 40px; 
+    border-radius: 30px; 
+    width: 600px; 
+    margin-top: 30px; 
+}
+
+input[type="text"] { 
+    width: 100%; 
+    background: rgba(0, 0, 0, 0.4); 
+    border: 1px solid var(--primary); 
+    padding: 15px; 
+    border-radius: 12px; 
+    color: white; 
+    margin-bottom: 20px; 
+    outline: none; 
+}
+
+.btn-scan { 
+    background: var(--primary); 
+    color: #000; 
+    border: none; 
+    padding: 15px; 
+    border-radius: 12px; 
+    font-weight: bold; 
+    cursor: pointer; 
+    width: 100%; 
+    text-transform: uppercase; 
+    transition: 0.3s;
+}
+
+.btn-scan:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0, 242, 255, 0.4); }
+
+/* --- SECTIONS --- */
+.section-title { text-align: center; padding: 80px 0 40px; font-size: 2.8rem; font-weight: 700; color: #fff; }
+
+.dashboard-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 0 10%; }
+
+.feature-card, .stat-card { 
+    background: var(--glass); 
+    padding: 25px; 
+    border-radius: 20px; 
+    border: 1px solid var(--border); 
+    text-align: center; 
+    backdrop-filter: blur(10px);
+}
+
+.chart-box { grid-column: span 2; min-height: 350px; }
+.canvas-wrapper { height: 250px; margin-top: 15px; }
+
+/* --- HISTORY TABLE --- */
+.history-container { 
+    background: var(--glass); 
+    margin: 30px 10% 100px; 
+    padding: 30px; 
+    border-radius: 25px; 
+    border: 1px solid var(--border); 
+}
+
+.history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+
+.history-item { 
+    display: flex; 
+    justify-content: space-between; 
+    padding: 18px; 
+    border-bottom: 1px solid var(--border); 
+}
+
+/* --- PRINT SYSTEM (SOLUSI TOTAL MENEMPEL) --- */
+@media print {
+    /* 1. Hilangkan elemen navigasi secara absolut agar tidak menimpa data */
+    nav, .hero, #canvas-container, .btn-scan, footer, #features, .section-title, .btn-report { 
+        display: none !important; 
+        height: 0 !important;
+        visibility: hidden !important;
+    }
+    
+    /* 2. Bersihkan Body untuk kertas */
+    body { 
+        background: white !important; 
+        color: black !important; 
+        padding-top: 20px !important;
+    }
+
+    /* 3. Paksa riwayat menjadi elemen statis paling atas */
+    .history-container { 
+        display: block !important;
+        position: static !important; /* Kunci agar tidak melayang mengikuti koordinat web */
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        background: white !important; 
+        color: black !important;
+    }
+
+    .history-item { 
+        border-bottom: 1px solid #ddd !important;
+        color: black !important;
+        padding: 10px 0 !important;
+    }
+
+    /* Paksa warna status muncul di print */
+    .phishing-text { color: #ff4b2b !important; -webkit-print-color-adjust: exact; font-weight: bold; }
+    .aman-text { color: #2ecc71 !important; -webkit-print-color-adjust: exact; font-weight: bold; }
+
+    /* Tema Gelap Khusus PDF */
+    body.print-dark-mode { 
+        background-color: #0a0b10 !important; 
+        color: white !important; 
+        -webkit-print-color-adjust: exact; 
+    }
+    body.print-dark-mode .history-container { background: #161b22 !important; color: white !important; }
+}
+
+/* --- UTILITIES --- */
+.phishing-text { color: var(--danger); font-weight: bold; }
+.aman-text { color: var(--safe); font-weight: bold; }
+
+.btn-report { 
+    background: transparent; border: 1px solid var(--primary); color: var(--primary); 
+    padding: 8px 18px; border-radius: 8px; cursor: pointer; font-weight: bold;
+}
+
+footer { text-align: center; padding: 50px; opacity: 0.5; border-top: 1px solid var(--border); }
+
+/* --- RESPONSIVENESS --- */
+@media (max-width: 1024px) { .dashboard-grid { grid-template-columns: repeat(2, 1fr); } .chart-box { grid-column: span 2; } }
+@media (max-width: 768px) { .hero h1 { font-size: 2.8rem; } .scanner-container { width: 90%; } .dashboard-grid { grid-template-columns: 1fr; } .chart-box { grid-column: span 1; } }

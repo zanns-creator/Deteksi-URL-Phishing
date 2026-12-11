@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHIELD.AI - Cyber Security Intelligence</title>
+    
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root { 
+            --primary: #00f2ff; --bg: #0a0b10; --danger: #ff4b2b; --safe: #2ecc71; 
+            --glass: rgba(255, 255, 255, 0.05); --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body { background-color: var(--bg); color: white; font-family: 'Space Grotesk', sans-serif; margin: 0; scroll-behavior: smooth; overflow-x: hidden; }
+        #canvas-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+        nav { 
+            padding: 20px 10%; display: flex; justify-content: space-between; align-items: center;
+            position: fixed; width: 80%; z-index: 1000; backdrop-filter: blur(15px); border-bottom: 1px solid var(--border);
+        }
+        nav a { color: white; text-decoration: none; margin-left: 20px; font-size: 0.9rem; transition: 0.3s; }
+        nav a:hover { color: var(--primary); }
+
+        .hero { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+        .hero h1 { font-size: 4.5rem; margin: 0; background: linear-gradient(to right, #fff, var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .scanner-container { 
+            background: var(--glass); backdrop-filter: blur(20px); border: 1px solid var(--border); 
+            padding: 40px; border-radius: 30px; width: 600px; box-shadow: 0 25px 50px rgba(0,0,0,0.5); margin-top: 30px; 
+        }
+
+        input[type="text"] { 
+            width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--primary); padding: 15px; 
+            border-radius: 12px; color: white; margin-bottom: 20px; outline: none; box-sizing: border-box; 
+        }
+
+        .btn-scan { 
+            background: var(--primary); color: #000; border: none; padding: 15px; border-radius: 12px; 
+            font-weight: bold; cursor: pointer; width: 100%; text-transform: uppercase; letter-spacing: 2px; 
+        }
+
+        #resultBox { margin-top: 25px; padding: 20px; border-radius: 15px; display: none; background: rgba(0,0,0,0.4); border: 1px solid var(--border); }
+
+        /* Section Title */
+        .section-title { text-align: center; padding: 80px 0 40px; font-size: 2.5rem; background: linear-gradient(to right, #fff, var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        /* Grid Layout */
+        .dashboard-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 0 10%; }
+        
+        /* Feature Cards */
+        .feature-card { background: var(--glass); padding: 30px; border-radius: 20px; border: 1px solid var(--border); text-align: center; transition: 0.5s; backdrop-filter: blur(10px); }
+        .feature-card:hover { transform: translateY(-10px); border-color: var(--primary); box-shadow: 0 10px 30px rgba(0, 242, 255, 0.2); }
+        .feature-card h3 { color: var(--primary); margin-bottom: 15px; }
+
+        /* Dashboard Cards */
+        .stat-card { background: var(--glass); padding: 25px; border-radius: 20px; border: 1px solid var(--border); text-align: center; transition: 0.3s; }
+        .stat-card h2 { font-size: 3rem; margin: 0; color: var(--primary); }
+        .chart-box { grid-column: span 2; min-height: 350px; }
+        .canvas-wrapper { height: 250px; margin-top: 15px; }
+
+        /* History */
+        .history-container { background: var(--glass); margin: 30px 10% 100px; padding: 30px; border-radius: 20px; border: 1px solid var(--border); }
+        .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .history-item { display: flex; justify-content: space-between; padding: 15px; border-bottom: 1px solid var(--border); }
+        
+        .phishing-text { color: var(--danger); font-weight: bold; }
+        .aman-text { color: var(--safe); font-weight: bold; }
+
+        footer { text-align: center; padding: 40px; opacity: 0.5; border-top: 1px solid var(--border); }
+
+        @media (max-width: 992px) { .dashboard-grid { grid-template-columns: repeat(2, 1fr); } .chart-box { grid-column: span 2; } }
+        @media (max-width: 768px) { .hero h1 { font-size: 2.5rem; } .scanner-container { width: 90%; } .dashboard-grid { grid-template-columns: 1fr; } .chart-box { grid-column: span 1; } }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+
+    <nav>
+        <div style="font-weight: bold; letter-spacing: 2px;">SHIELD.AI</div>
+        <div>
+            <a href="#features">FEATURES</a>
+            <a href="#dashboard">INTELLIGENCE</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1 data-aos="zoom-in">AI Link Scanner</h1>
+        <p data-aos="fade-up">Deep Analysis with Random Forest Machine Learning</p>
+        <div class="scanner-container" data-aos="fade-up">
+            <input type="text" id="urlInput" placeholder="Masukkan URL untuk dianalisis...">
+            <button class="btn-scan" id="scanBtn">Mulai Analisis</button>
+            <div id="resultBox">
+                <h3 id="statusText"></h3>
+                <p>Confidence: <span id="confidenceText"></span></p>
+            </div>
+        </div>
+    </section>
+
+    <section id="features">
+        <h2 class="section-title" data-aos="fade-up">Advanced AI Features</h2>
+        <div class="dashboard-grid">
+            <div class="feature-card" data-aos="flip-left">
+                <h3>87+ Vectors</h3>
+                <p>Analisis mendalam pola karakter, panjang URL, dan struktur domain.</p>
+            </div>
+            <div class="feature-card" data-aos="flip-left" data-aos-delay="200">
+                <h3>RF Model</h3>
+                <p>Akurasi tinggi menggunakan algoritma Random Forest Classifier.</p>
+            </div>
+            <div class="feature-card" data-aos="flip-left" data-aos-delay="400">
+                <h3>Real-time</h3>
+                <p>Ekstraksi fitur dan prediksi instan dalam hitungan milidetik.</p>
+            </div>
+            <div class="feature-card" data-aos="flip-left" data-aos-delay="600">
+                <h3>Heuristic</h3>
+                <p>Mampu mendeteksi pola phishing baru tanpa database blacklist.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="dashboard">
+        <h2 class="section-title" data-aos="fade-up">Security Intelligence Center</h2>
+        
+        <div class="dashboard-grid">
+            <div class="stat-card" data-aos="zoom-in">
+                <h2 id="totalScan">0</h2>
+                <p>Global Scans</p>
+            </div>
+            <div class="stat-card" data-aos="zoom-in" data-aos-delay="100">
+                <h2 id="modelAccuracy">97.8%</h2>
+                <p>AI Accuracy</p>
+            </div>
+            <div class="stat-card" data-aos="zoom-in" data-aos-delay="200">
+                <h2 id="totalPhishing" style="color: var(--danger);">0</h2>
+                <p>Threats Blocked</p>
+            </div>
+            <div class="stat-card" data-aos="zoom-in" data-aos-delay="300">
+                <h2 style="color: var(--primary);">87+</h2>
+                <p>Input Features</p>
+            </div>
+        </div>
+
+        <div class="dashboard-grid" style="margin-top: 20px;">
+            <div class="stat-card chart-box" data-aos="fade-right">
+                <h3>Detection Trends (Weekly)</h3>
+                <div class="canvas-wrapper"><canvas id="securityChart"></canvas></div>
+            </div>
+            <div class="stat-card chart-box" data-aos="fade-left">
+                <h3>Feature Importance Score</h3>
+                <div class="canvas-wrapper"><canvas id="featureChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="history-container" data-aos="fade-up">
+            <div class="history-header">
+                <h3>Your Recent Activity Logs</h3>
+                <button onclick="window.print()" style="background:transparent; border:1px solid var(--primary); color:var(--primary); cursor:pointer; padding:5px 15px; border-radius:5px;">GENERATE REPORT</button>
+            </div>
+            <div id="historyList">
+                <p style="opacity:0.5">Memuat riwayat keamanan...</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>&copy; 2026 SHIELD.AI Intelligence System</footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="{{ url_for('static', filename='scripts.js') }}"></script>
+    <script>AOS.init({ duration: 1000, once: false });</script>
+</body>
+</html>
